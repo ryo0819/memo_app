@@ -3,7 +3,8 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query private var memos: [Memo]
+    // 新しいメモが上に来るよう作成日時の降順で並べる（指定しないと順序が保証されない）
+    @Query(sort: \Memo.createdAt, order: .reverse) private var memos: [Memo]
 
     var body: some View {
         NavigationStack {
