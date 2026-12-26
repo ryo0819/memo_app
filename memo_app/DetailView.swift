@@ -9,6 +9,7 @@ struct MemoDetailView: View {
 
     @State private var showingDeleteAlert = false
     @State private var showToast = false
+    @State private var toastTask: Task<Void, Never>?
 
     var body: some View {
         ZStack{
@@ -55,6 +56,9 @@ struct MemoDetailView: View {
                 .zIndex(1)
             }
         }
+        .onDisappear {
+            toastTask?.cancel()
+        }
     }
 
 
@@ -64,8 +68,11 @@ struct MemoDetailView: View {
             showToast = true
         }
 
-        Task {
+        // 続けてコピーしたとき、前回のタイマーでトーストが早く消えないよう前回分を止める
+        toastTask?.cancel()
+        toastTask = Task {
             try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
             withAnimation {
                 showToast = false
             }
